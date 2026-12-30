@@ -3,3 +3,4 @@
 - Phase 2: Remotion project, 5 templates, landscape+portrait, sample renderer, FFmpeg helpers, tests.
 - Phase 1: repo scaffold, TS strict config, env/brand/format config, 14-table SQLite schema, docs.
 - Phase 3: content engine store, Hinglish validator, file-drop LLM provider, storyboard->Remotion props.
+- Phase 4 (partial): TTS providers, voice engine, subtitles, asset registry.
