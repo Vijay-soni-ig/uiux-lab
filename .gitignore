@@ -6,3 +6,4 @@ database/*.sqlite*
 assets/audio/*
 !assets/audio/.gitkeep
 .remotion/
+dashboard/ui/dist/

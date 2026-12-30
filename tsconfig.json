@@ -12,5 +12,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["automation", "database", "scripts", "video-engine/src", "config", "tests", "dashboard/server"]
+  "include": ["dashboard/ui/src", "automation", "database", "scripts", "video-engine/src", "config", "tests", "dashboard/server"]
 }

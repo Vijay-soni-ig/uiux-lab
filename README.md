@@ -8,3 +8,9 @@ npm run db:init
 npm run typecheck && npm test
 ```
 See CLAUDE.md for rules and commands, ARCHITECTURE.md for design, IMPLEMENTATION-STATUS.md for what works.
+
+## Dashboard
+```
+npm run dashboard:build
+npm run dashboard   # http://127.0.0.1:4173 (localhost only)
+```

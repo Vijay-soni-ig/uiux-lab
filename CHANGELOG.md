@@ -5,3 +5,4 @@
 - Phase 3: content engine store, Hinglish validator, file-drop LLM provider, storyboard->Remotion props.
 - Phase 4 (partial): TTS providers, voice engine, subtitles, asset registry.
 - Phase 5: orchestrator, render/subtitle/QC/package engines, e2e test.
+- Phase 6: local dashboard (11 sections) + API + tests.
