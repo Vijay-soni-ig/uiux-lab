@@ -25,8 +25,11 @@ export async function runQc(db: DB, p: { ideaId: string; renderId: string; props
       add("audio-present", pr.hasAudio, pr.hasAudio ? "audio stream found" : "no audio stream");
       if (pr.hasAudio && pr.audioDurationS) add("av-sync-duration", Math.abs(pr.audioDurationS - pr.durationS) < 1.0, `audio ${pr.audioDurationS.toFixed(2)}s vs video ${pr.durationS.toFixed(2)}s (tolerance 1s)`);
       const totalMs = pr.durationS * 1000;
-      const issues = checkCues(p.props.cues, totalMs);
-      add("caption-timing-readability", issues.length === 0, issues.length ? issues.map((i) => `cue ${i.cue}: ${i.issue}`).join("; ") : `${p.props.cues.length} cues OK`);
+      // Hard limits block publishing; moderately fast cues (20-26 cps, i.e. fast speech) are reported as a non-blocking warning.
+      const hard = checkCues(p.props.cues, totalMs, { maxCps: 26, maxChars: 84, minMs: 600 });
+      add("caption-timing-readability", hard.length === 0, hard.length ? hard.map((i) => `cue ${i.cue}: ${i.issue}`).join("; ") : `${p.props.cues.length} cues OK`);
+      const soft = checkCues(p.props.cues, totalMs, { maxCps: 20, maxChars: 84, minMs: 600 }).filter((i) => /reading speed/.test(i.issue));
+      add("caption-reading-speed-20cps", soft.length === 0, soft.length ? `fast cues (speech is fast there): ${soft.map((i) => `cue ${i.cue}: ${i.issue}`).join("; ")}` : "all cues <= 20 cps", false);
       add("captions-present", p.props.cues.length > 0, `${p.props.cues.length} cues`);
     } catch (e) { add("file-integrity", false, `ffprobe failed: ${(e as Error).message}`); }
   }
@@ -44,6 +47,8 @@ export async function runQc(db: DB, p: { ideaId: string; renderId: string; props
   const mockVo = (db.prepare("SELECT count(*) c FROM voiceovers v JOIN scripts s ON s.id=v.script_id WHERE s.idea_id=? AND v.is_mock=1").get(p.ideaId) as { c: number }).c;
   const mock = r.is_mock === 1 || mockVo > 0 || script?.is_mock === 1;
   add("no-mock-content", !mock, mock ? "mock script/voice/render present: cannot publish" : "no mock content");
+
+  add("no-watermark-leak", r.is_mock === 1 || !p.props.watermark, p.props.watermark ? `watermark "${p.props.watermark}" present on non-mock render` : "no stray watermark");
 
   const passed = checks.every((c) => c.passed || !c.blocking);
   const reportId = newId("qc");

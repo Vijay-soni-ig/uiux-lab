@@ -1,0 +1,56 @@
+{
+  "template": "explainer",
+  "scenes": [
+    {
+      "id": "c0",
+      "sectionId": "hook",
+      "visualType": "title",
+      "heading": "Zyada options = slow decisions",
+      "text": "Hick's Law",
+      "narration": "Jitne zyada options, utna slow decision. Yeh Hick's Law hai."
+    },
+    {
+      "id": "c1",
+      "sectionId": "s1",
+      "visualType": "statement",
+      "heading": "Hick's Law",
+      "text": "Choices aur complexity badhe, decision time badhe",
+      "narration": "Hick's Law kehta hai ki decision lene ka time choices ki sankhya aur complexity ke saath badhta hai."
+    },
+    {
+      "id": "c2",
+      "sectionId": "s2",
+      "visualType": "compare",
+      "heading": "Critical screen par kam choices",
+      "narration": "Toh critical screen par choices kam rakho."
+    },
+    {
+      "id": "c3",
+      "sectionId": "s3",
+      "visualType": "bullets",
+      "heading": "Bade task ko todo",
+      "items": [
+        "Ek bada task",
+        "Chhote steps",
+        "Kam cognitive load"
+      ],
+      "narration": "Bade task ko chhote steps mein todo, taaki cognitive load kam ho."
+    },
+    {
+      "id": "c4",
+      "sectionId": "s4",
+      "visualType": "wireframe",
+      "heading": "Recommended option highlight karo",
+      "wireframe": "clean",
+      "narration": "Aur recommended option ko highlight karo, taaki user ko pata ho kahan se shuru karna hai."
+    },
+    {
+      "id": "c5",
+      "sectionId": "cta",
+      "visualType": "statement",
+      "heading": "Try karo",
+      "text": "Apni busy screen ke choices ginti karo",
+      "narration": "Apni sabse busy screen kholo aur ginti karo ki kitne choices hain."
+    }
+  ]
+}

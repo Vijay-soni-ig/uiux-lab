@@ -20,7 +20,7 @@ export function toVideoProps(sb: StoryboardInput, opts: { title: string; format:
       audio: opts.audio?.[s.id],
     };
   });
-  return VideoPropsSchema.parse({ template: sb.template, format: opts.format, title: opts.title, scenes, cues, watermark: opts.watermark });
+  return VideoPropsSchema.parse({ template: sb.template, format: opts.format, title: opts.title, scenes, cues, watermark: opts.watermark ?? "" });
 }
 
 /** Split narration into caption cues of at most `maxWords`, timed proportionally to word count. */

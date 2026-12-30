@@ -87,7 +87,11 @@ const handlers: Record<Stage, (c: Ctx, id: string) => Promise<StageResult>> = {
         if (existsSync(wf)) cues.push(...cuesFromWords(JSON.parse(readFileSync(wf, "utf8")) as WordTiming[], t + 200, f === "short" ? 5 : 8)); else exact = false;
         t += sc.durationSec * 1000;
       }
-      if (exact && cues.length) props = VideoPropsSchema.parse({ ...props, cues });
+      if (exact && cues.length) {
+        cues.sort((a, b) => a.startMs - b.startMs);
+        const fixed = cues.map((q, k) => ({ ...q, endMs: Math.min(q.endMs, cues[k + 1]?.startMs ?? Infinity, t) })).filter((q) => q.endMs > q.startMs);
+        props = VideoPropsSchema.parse({ ...props, cues: fixed });
+      }
       const out = dir(c, id, f, "video.mp4"); mkdirSync(dir(c, id, f), { recursive: true });
       writeFileSync(dir(c, id, f, "props.json"), JSON.stringify(props, null, 2));
       await renderVideo({ props, outPath: out, publicDir: dir(c, id, f, "public"), chromePath: c.chromePath, audioFiles: Object.fromEntries(Object.entries(byScene).map(([k, v]) => [k, v.path])) });

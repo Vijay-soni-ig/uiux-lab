@@ -8,6 +8,8 @@ import { createIdea, addSource, approveScript, DuplicateIdeaError } from "../../
 import { runPipeline, retryStage, STAGES, type Ctx, type Stage } from "../../automation/orchestrator";
 import { approvePublishing, recordPublished, PublishBlockedError } from "../../automation/engines/publish/package";
 import { providerStatus, loadEnv } from "../../config/env";
+import { summarize, toMarkdown } from "../../automation/engines/analytics/summary";
+import { usageToday } from "../../automation/limits";
 
 const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".mp4": "video/mp4", ".json": "application/json", ".srt": "text/plain", ".svg": "image/svg+xml" };
 const SETTINGS = z.object({ automation_mode: z.enum(["manual", "semi", "max"]), max_attempts: z.coerce.number().int().min(1).max(10), stage_timeout_s: z.coerce.number().int().min(10).max(3600), daily_ai_request_limit: z.coerce.number().int().min(0).max(5000) }).partial();
@@ -65,6 +67,8 @@ export function createDashboard(o: DashboardOpts): Server {
       try { return { id: recordPublished(db, m[1]!, b) }; } catch (e) { throw new HttpError(422, (e as Error).message); }
     }
     if (method === "GET" && path === "/api/published") return all("SELECT v.*, p.idea_id, i.title idea_title FROM published_videos v JOIN publishing_jobs p ON p.id=v.publishing_job_id JOIN content_ideas i ON i.id=p.idea_id ORDER BY v.published_at DESC");
+    if (method === "GET" && path === "/api/analytics/summary") { const p = new URL(req.url ?? "", "http://x").searchParams.get("period") === "month" ? "month" : "week"; const sm = summarize(db, p); return { ...sm, markdown: toMarkdown(sm) }; }
+    if (method === "GET" && path === "/api/usage") return usageToday(db);
     if (method === "GET" && path === "/api/analytics") return all("SELECT a.*, v.url, v.platform, i.title idea_title FROM analytics_snapshots a JOIN published_videos v ON v.id=a.published_video_id JOIN publishing_jobs p ON p.id=v.publishing_job_id JOIN content_ideas i ON i.id=p.idea_id ORDER BY a.captured_at DESC");
     if (method === "POST" && path === "/api/analytics") {
       const b = z.object({ publishedVideoId: z.string(), views: z.number().int().nonnegative().optional(), watchTimeMin: z.number().optional(), avgViewDurationS: z.number().optional(), retentionPct: z.number().min(0).max(100).optional(), likes: z.number().int().optional(), comments: z.number().int().optional(), shares: z.number().int().optional(), saves: z.number().int().optional(), subsGained: z.number().int().optional() }).parse(await readBody(req));

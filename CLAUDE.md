@@ -17,7 +17,10 @@ config/ brand tokens + env | database/ SQLite schema + access | research/ conten
 ## Commands
 - `npm run typecheck` | `npm test` | `npm run db:init`
 - `npm run remotion:studio` | `npm run render:sample`
-- `npm run cli -- <command>` (pipeline control, added as engines land)
+- `npm run dashboard:build && npm run dashboard` (local UI)
+- `npx tsx scripts/demo-hick.ts` (reproduces the first real sample from stored audio)
+- Writing steps run in file-drop mode: requests in `content/requests/`, answers in `content/responses/`.
+- Voice: generate narration (ElevenLabs connector/web), then `splitVoiceover` into `output/<idea>/audio/drop/<scene>.mp3` + `<scene>.words.json`.
 
 ## Development rules
 - TypeScript strict, Zod at every boundary (config, provider output, API input).

@@ -1,0 +1,39 @@
+{
+  "title": "Hick's Law in 30 seconds",
+  "hook": "Jitne zyada options, utna slow decision. Yeh Hick's Law hai.",
+  "sections": [
+    {
+      "id": "s1",
+      "narration": "Hick's Law kehta hai ki decision lene ka time choices ki sankhya aur complexity ke saath badhta hai.",
+      "visual": "Statement card with the law",
+      "claimSourceUrls": [
+        "https://lawsofux.com/hicks-law/"
+      ]
+    },
+    {
+      "id": "s2",
+      "narration": "Toh critical screen par choices kam rakho.",
+      "visual": "Illustrative cluttered vs clean wireframe",
+      "claimSourceUrls": [
+        "https://lawsofux.com/hicks-law/"
+      ]
+    },
+    {
+      "id": "s3",
+      "narration": "Bade task ko chhote steps mein todo, taaki cognitive load kam ho.",
+      "visual": "Bullet: break big task into small steps",
+      "claimSourceUrls": [
+        "https://lawsofux.com/hicks-law/"
+      ]
+    },
+    {
+      "id": "s4",
+      "narration": "Aur recommended option ko highlight karo, taaki user ko pata ho kahan se shuru karna hai.",
+      "visual": "Illustrative clean wireframe with one primary action",
+      "claimSourceUrls": [
+        "https://lawsofux.com/hicks-law/"
+      ]
+    }
+  ],
+  "cta": "Apni sabse busy screen kholo aur ginti karo ki kitne choices hain."
+}

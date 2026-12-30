@@ -6,3 +6,4 @@
 - Phase 4 (partial): TTS providers, voice engine, subtitles, asset registry.
 - Phase 5: orchestrator, render/subtitle/QC/package engines, e2e test.
 - Phase 6: local dashboard (11 sections) + API + tests.
+- Phases 7-9: publish adapters (untested vs real APIs), analytics summaries, rate limits, voiceover splitter, word-timed captions, first real sample, QC additions.

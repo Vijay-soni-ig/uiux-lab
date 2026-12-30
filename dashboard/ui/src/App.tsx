@@ -162,8 +162,11 @@ const Published = ({ tick }: PP) => { const v = useApi("/api/published", tick) ?
 const Analytics = ({ tick, act }: PP) => {
   const a = useApi("/api/analytics", tick) ?? []; const v = useApi("/api/published", tick) ?? [];
   const [f, setF] = useState<Record<string, string>>({ publishedVideoId: "" });
+  const [per, setPer] = useState("week"); const sm = useApi<Row>(`/api/analytics/summary?period=${per}`, tick);
   const num = (k: string) => (f[k] ? Number(f[k]) : undefined);
   return (<>
+    <div className="cards" style={{ marginBottom: 12 }}>{sm && [["Views", sm.views], ["Watch min", sm.watchTimeMin.toFixed(1)], ["Avg retention %", sm.avgRetentionPct ?? "n/a"], ["Subs gained", sm.subsGained], ["Videos w/ data", sm.videos]].map(([l, v]) => <div className="card" key={String(l)}><div className="n">{String(v)}</div><div className="l">{l} · {per}</div></div>)}</div>
+    <div style={{ marginBottom: 12 }}><select value={per} onChange={(e) => setPer(e.target.value)}><option value="week">Last 7 days</option><option value="month">Last 30 days</option></select> {sm?.notes?.map((n: string) => <span key={n} className="mute"> {n}</span>)}</div>
     <p className="mute">Enter numbers from YouTube Studio / Instagram Insights (manual source). API sync arrives with the platform adapters.</p>
     <form className="f" onSubmit={(e) => { e.preventDefault(); act("Save snapshot", () => call("POST", "/api/analytics", { publishedVideoId: f.publishedVideoId, views: num("views"), watchTimeMin: num("watchTimeMin"), avgViewDurationS: num("avgViewDurationS"), retentionPct: num("retentionPct"), likes: num("likes"), comments: num("comments"), shares: num("shares"), saves: num("saves"), subsGained: num("subsGained") })); }}>
       <select required value={f.publishedVideoId} onChange={(e) => setF({ ...f, publishedVideoId: e.target.value })}><option value="">Published video…</option>{v.map((x) => <option key={x.id} value={x.id}>{x.idea_title} ({x.platform})</option>)}</select>

@@ -24,12 +24,27 @@ export function checkCues(cues: Cue[], totalMs: number, opts = { maxCps: 20, max
 }
 
 export interface WordTiming { text: string; start: number; end: number } // seconds, as returned by ElevenLabs
-/** Build caption cues from real word timings (seconds) offset into the video timeline. */
-export function cuesFromWords(words: WordTiming[], offsetMs: number, maxWords: number): Cue[] {
-  const out: Cue[] = [];
-  for (let i = 0; i < words.length; i += maxWords) {
-    const g = words.slice(i, i + maxWords);
-    out.push({ text: g.map((w) => w.text).join(" "), startMs: Math.round(offsetMs + g[0]!.start * 1000), endMs: Math.round(offsetMs + g[g.length - 1]!.end * 1000) + 150 });
+/**
+ * Build caption cues from real word timings (seconds) offset into the video timeline.
+ * Groups words by max words AND max characters, avoids orphan single-word cues, and holds each cue into the following
+ * silence (up to holdMs) so fast speech stays readable without ever overlapping the next cue.
+ */
+export function cuesFromWords(words: WordTiming[], offsetMs: number, maxWords: number, o: { maxChars?: number; holdMs?: number; minMs?: number; leadMs?: number } = {}): Cue[] {
+  const maxChars = o.maxChars ?? 34, holdMs = o.holdMs ?? 700, minMs = o.minMs ?? 800, leadMs = o.leadMs ?? 250;
+  const groups: WordTiming[][] = [];
+  let cur: WordTiming[] = [];
+  for (const w of words) {
+    const chars = [...cur, w].map((x) => x.text).join(" ").length;
+    if (cur.length && (cur.length >= maxWords || chars > maxChars)) { groups.push(cur); cur = []; }
+    cur.push(w);
   }
-  return out.map((c, k) => (out[k + 1] && c.endMs > out[k + 1]!.startMs ? { ...c, endMs: out[k + 1]!.startMs } : c));
+  if (cur.length) groups.push(cur);
+  if (groups.length > 1 && groups[groups.length - 1]!.length === 1) { const last = groups.pop()!; groups[groups.length - 1]!.push(...last); }
+  const cues = groups.map((g) => ({ text: g.map((w) => w.text).join(" "), startMs: Math.round(offsetMs + g[0]!.start * 1000), endMs: Math.round(offsetMs + g[g.length - 1]!.end * 1000) + 150 }));
+  const lead = cues.map((c, k) => ({ ...c, startMs: Math.max(k ? cues[k - 1]!.endMs : 0, c.startMs - leadMs) })); // show captions slightly before the words are spoken
+  return lead.map((c, k) => {
+    const nextStart = lead[k + 1]?.startMs ?? Infinity;
+    const want = Math.max(c.endMs + holdMs, c.startMs + minMs);
+    return { ...c, endMs: Math.min(want, nextStart) };
+  });
 }

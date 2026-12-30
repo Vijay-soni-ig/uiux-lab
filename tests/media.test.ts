@@ -48,3 +48,14 @@ describe("voice / subtitles / assets", () => {
     expect(registerAsset(db, { kind: "image", path: f, source: "me", license: "own work" })).toMatch(/^ast_/);
   });
 });
+
+import { cuesFromWords } from "../automation/engines/subtitles/subtitles";
+describe("cuesFromWords", () => {
+  it("keeps cues short, non-overlapping, and holds into silence", () => {
+    const words = "Hick's Law kehta hai ki decision lene ka time choices ki sankhya aur complexity".split(" ").map((t, i) => ({ text: t, start: i * 0.3, end: i * 0.3 + 0.25 }));
+    const cues = cuesFromWords(words, 0, 5);
+    expect(cues.every((c) => c.text.length <= 40)).toBe(true);
+    cues.forEach((c, i) => { if (cues[i + 1]) expect(c.endMs).toBeLessThanOrEqual(cues[i + 1]!.startMs); });
+    expect(cues[cues.length - 1]!.text.split(" ").length).toBeGreaterThan(1);
+  });
+});
