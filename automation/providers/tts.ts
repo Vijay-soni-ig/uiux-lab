@@ -1,8 +1,8 @@
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { makeTone } from "../media/ffmpeg";
 
-export interface TtsRequest { text: string; outPath: string; voiceId?: string; settings?: Record<string, unknown> }
+export interface TtsRequest { text: string; outPath: string; key?: string; dropDir?: string; voiceId?: string; settings?: Record<string, unknown> }
 export interface TtsResult { audioPath: string; costUsd?: number }
 export interface TtsProvider { name: string; isMock: boolean; ready(): { ok: boolean; reason?: string }; synthesize(r: TtsRequest): Promise<TtsResult | null> }
 
@@ -26,9 +26,12 @@ export class ManualDropTts implements TtsProvider {
   name = "manual-drop"; isMock = false;
   ready() { return { ok: true }; }
   async synthesize(r: TtsRequest) {
-    mkdirSync(dirname(r.outPath), { recursive: true });
-    writeFileSync(r.outPath + ".txt", r.text); // the line to record/generate for this scene
-    return existsSync(r.outPath) ? { audioPath: r.outPath } : null;
+    const dir = r.dropDir ?? dirname(r.outPath);
+    mkdirSync(dir, { recursive: true });
+    const base = join(dir, r.key ?? "scene");
+    writeFileSync(base + ".txt", r.text); // the line to record/generate for this scene
+    for (const ext of ["mp3", "wav", "m4a"]) if (existsSync(`${base}.${ext}`)) return { audioPath: `${base}.${ext}` };
+    return null;
   }
 }
 

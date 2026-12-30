@@ -20,7 +20,7 @@ export async function generateVoiceovers(db: DB, p: { scriptId: string; ideaId: 
     const row = db.prepare("SELECT audio_path, duration_ms FROM voiceovers WHERE script_id=? AND scene_index=? AND text_hash=?").get(p.scriptId, i, h) as { audio_path: string; duration_ms: number } | undefined;
     if (row) { done[l.sceneId] = { path: row.audio_path, ms: row.duration_ms }; continue; }
     const out = join(p.outRoot ?? "output", p.ideaId, "audio", `${String(i).padStart(2, "0")}-${h}.${p.provider.name === "mock-tone" ? "wav" : "mp3"}`);
-    const r = await p.provider.synthesize({ text: l.text, outPath: out, voiceId: p.voiceId, settings: p.settings });
+    const r = await p.provider.synthesize({ text: l.text, outPath: out, key: l.sceneId, dropDir: join(p.outRoot ?? "output", p.ideaId, "audio", "drop"), voiceId: p.voiceId, settings: p.settings });
     if (!r) { pending.push(l.sceneId); continue; }
     const ms = await audioDurationMs(r.audioPath);
     db.prepare("INSERT INTO voiceovers(id,script_id,scene_index,provider,voice_id,settings_json,text_hash,audio_path,duration_ms,cost_usd,is_mock) VALUES (?,?,?,?,?,?,?,?,?,?,?)")

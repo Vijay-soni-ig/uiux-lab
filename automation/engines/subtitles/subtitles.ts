@@ -22,3 +22,14 @@ export function checkCues(cues: Cue[], totalMs: number, opts = { maxCps: 20, max
   });
   return out;
 }
+
+export interface WordTiming { text: string; start: number; end: number } // seconds, as returned by ElevenLabs
+/** Build caption cues from real word timings (seconds) offset into the video timeline. */
+export function cuesFromWords(words: WordTiming[], offsetMs: number, maxWords: number): Cue[] {
+  const out: Cue[] = [];
+  for (let i = 0; i < words.length; i += maxWords) {
+    const g = words.slice(i, i + maxWords);
+    out.push({ text: g.map((w) => w.text).join(" "), startMs: Math.round(offsetMs + g[0]!.start * 1000), endMs: Math.round(offsetMs + g[g.length - 1]!.end * 1000) + 150 });
+  }
+  return out.map((c, k) => (out[k + 1] && c.endMs > out[k + 1]!.startMs ? { ...c, endMs: out[k + 1]!.startMs } : c));
+}
