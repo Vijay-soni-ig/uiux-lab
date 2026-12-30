@@ -1,0 +1,39 @@
+{
+  "name": "uiux-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UI/UX LAB - modular AI content production system (faceless Hinglish UI/UX education)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:init": "tsx scripts/db-init.ts",
+    "cli": "tsx scripts/cli.ts",
+    "remotion:studio": "remotion studio video-engine/src/index.ts",
+    "render:sample": "tsx scripts/render-sample.ts"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.552",
+    "@remotion/captions": "^4.0.552",
+    "@remotion/cli": "^4.0.552",
+    "@remotion/google-fonts": "^4.0.552",
+    "@remotion/media-utils": "^4.0.552",
+    "@remotion/renderer": "^4.0.552",
+    "@remotion/transitions": "^4.0.552",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

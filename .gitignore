@@ -1,0 +1,8 @@
+node_modules/
+.env
+output/
+logs/*.log
+database/*.sqlite*
+assets/audio/*
+!assets/audio/.gitkeep
+.remotion/
